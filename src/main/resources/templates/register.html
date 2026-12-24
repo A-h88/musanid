@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Register')}"></head>
+<body class="auth">
+<main class="card narrow">
+    <h1>Create an account</h1>
+    <form th:action="@{/register}" th:object="${form}" method="post" novalidate>
+        <label>Full name <input th:field="*{fullName}" required></label>
+        <p class="field-err" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
+        <label>Work email <input type="email" th:field="*{email}" required></label>
+        <p class="field-err" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+        <label>Password <input type="password" th:field="*{password}" required></label>
+        <p class="field-err" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+        <label>Department <input th:field="*{department}"></label>
+        <button type="submit" class="btn">Register</button>
+    </form>
+    <p class="muted"><a th:href="@{/login}">Back to log in</a></p>
+</main>
+</body>
+</html>
