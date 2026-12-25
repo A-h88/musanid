@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Error')}"></head>
+<body class="auth">
+<main class="card narrow">
+    <h1 th:text="${status} ?: 'Error'">Error</h1>
+    <p th:text="${message} ?: 'Something went wrong.'"></p>
+    <a class="btn" th:href="@{/}">Back to home</a>
+</main>
+</body>
+</html>

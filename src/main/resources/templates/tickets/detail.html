@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Ticket')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="page">
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="row-between">
+        <h1><span class="muted" th:text="'#' + ${ticket.id}"></span> <span th:text="${ticket.title}"></span></h1>
+        <span th:class="'pill big s-' + ${ticket.status}" th:text="${ticket.status}"></span>
+    </div>
+
+    <div class="grid3">
+        <div class="stat"><small>Category (AI)</small><b th:text="${ticket.category.label}"></b>
+            <small th:text="'Confidence ' + ${#numbers.formatDecimal(ticket.aiConfidence * 100, 1, 0)} + '%'"></small></div>
+        <div class="stat"><small>Priority</small><b th:class="'p-text-' + ${ticket.priority}" th:text="${ticket.priority}"></b>
+            <small th:text="${ticket.priorityReason}"></small></div>
+        <div class="stat"><small>Assigned to</small>
+            <b th:text="${ticket.assignedTo != null} ? ${ticket.assignedTo.fullName} : 'Not assigned'"></b>
+            <small th:text="'SLA ' + ${ticket.priority.slaHours} + ' h'"></small></div>
+    </div>
+
+    <section class="card">
+        <h2>Description</h2>
+        <p class="pre" th:text="${ticket.description}"></p>
+        <p class="muted">
+            <span th:text="'By ' + ${ticket.createdBy.fullName}"></span>
+            <span th:if="${ticket.location}" th:text="' · ' + ${ticket.location}"></span>
+            <span th:text="' · ' + ${ticket.affectedUsers} + ' affected'"></span>
+            <span th:text="' · ' + ${#temporals.format(ticket.createdAt, 'dd MMM yyyy HH:mm')}"></span>
+        </p>
+        <div th:if="${ticket.resolutionNote}" class="alert ok">
+            <b>Resolution:</b> <span th:text="${ticket.resolutionNote}"></span>
+        </div>
+    </section>
+
+    <section class="card" th:unless="${#lists.isEmpty(suggestions)}">
+        <h2>Try this first</h2>
+        <div class="kb" th:each="a : ${suggestions}">
+            <b th:text="${a.title}"></b>
+            <p th:text="${a.content}"></p>
+        </div>
+    </section>
+
+    <section class="card actions">
+        <h2>Actions</h2>
+        <div class="row-wrap">
+            <form sec:authorize="hasAnyRole('TECHNICIAN','ADMIN')"
+                  th:if="${ticket.status.name() == 'OPEN'}"
+                  th:action="@{/tech/tickets/{id}/assign(id=${ticket.id})}" method="post">
+                <button class="btn" type="submit">Assign to me</button>
+            </form>
+
+            <form th:unless="${#sets.isEmpty(nextStatuses)}"
+                  th:action="@{/tickets/{id}/status(id=${ticket.id})}" method="post" class="inline-form">
+                <select name="status">
+                    <option th:each="s : ${nextStatuses}" th:value="${s}" th:text="${s}"></option>
+                </select>
+                <input name="note" maxlength="1000" placeholder="Note (required to resolve)">
+                <button class="btn secondary" type="submit">Change status</button>
+            </form>
+
+            <form sec:authorize="hasAnyRole('TECHNICIAN','ADMIN')"
+                  th:action="@{/tech/tickets/{id}/category(id=${ticket.id})}" method="post" class="inline-form">
+                <select name="category">
+                    <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}"
+                            th:selected="${c == ticket.category}"></option>
+                </select>
+                <button class="btn secondary" type="submit">Correct category</button>
+            </form>
+        </div>
+    </section>
+
+    <div class="grid2">
+        <section class="card">
+            <h2>Comments</h2>
+            <p class="muted" th:if="${#lists.isEmpty(comments)}">No comments yet.</p>
+            <div class="comment" th:each="c : ${comments}">
+                <b th:text="${c.author.fullName}"></b>
+                <small class="muted" th:text="${#temporals.format(c.createdAt, 'dd MMM HH:mm')}"></small>
+                <p th:text="${c.body}"></p>
+            </div>
+            <form th:if="${ticket.status.name() != 'CLOSED'}"
+                  th:action="@{/tickets/{id}/comments(id=${ticket.id})}" th:object="${commentForm}" method="post">
+                <textarea th:field="*{body}" rows="3" maxlength="1000" placeholder="Write a comment"></textarea>
+                <button class="btn secondary" type="submit">Add comment</button>
+            </form>
+        </section>
+        <section class="card">
+            <h2>History</h2>
+            <ul class="timeline">
+                <li th:each="h : ${history}">
+                    <b th:text="${h.action}"></b>
+                    <span th:if="${h.toStatus}" th:text="'→ ' + ${h.toStatus}"></span>
+                    <small class="muted" th:text="${h.actor.fullName} + ' · ' + ${#temporals.format(h.createdAt, 'dd MMM HH:mm')}"></small>
+                    <div class="muted" th:if="${h.details}" th:text="${h.details}"></div>
+                </li>
+            </ul>
+        </section>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('New ticket')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="page">
+    <h1>Report a problem</h1>
+    <p class="muted">Describe the problem in your own words. Musanid will choose the category and priority for you.</p>
+    <form class="card" th:action="@{/tickets}" th:object="${form}" method="post" novalidate>
+        <label>Title <input th:field="*{title}" maxlength="120" placeholder="e.g. Printer on floor 2 is not printing"></label>
+        <p class="field-err" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+        <label>Description <textarea th:field="*{description}" rows="6" maxlength="2000"></textarea></label>
+        <p class="field-err" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
+        <div class="grid2">
+            <div>
+                <label>Location (optional) <input th:field="*{location}" maxlength="80" placeholder="Building / room"></label>
+                <p class="field-err" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></p>
+            </div>
+            <div>
+                <label>How many people are affected? <input type="number" th:field="*{affectedUsers}" min="1" max="5000"></label>
+                <p class="field-err" th:if="${#fields.hasErrors('affectedUsers')}" th:errors="*{affectedUsers}"></p>
+            </div>
+        </div>
+        <button type="submit" class="btn">Submit ticket</button>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Tickets')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="page">
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="row-between">
+        <h1 th:text="${user.role.name() == 'EMPLOYEE'} ? 'My tickets' : 'All tickets'">Tickets</h1>
+        <a class="btn" th:if="${user.role.name() == 'EMPLOYEE'}" th:href="@{/tickets/new}">+ New ticket</a>
+    </div>
+    <p class="muted" th:if="${#lists.isEmpty(tickets)}">No tickets yet.</p>
+    <table class="table" th:unless="${#lists.isEmpty(tickets)}">
+        <thead><tr><th>#</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th><th>Created</th></tr></thead>
+        <tbody>
+        <tr th:each="t : ${tickets}">
+            <td th:text="${t.id}"></td>
+            <td><a th:href="@{/tickets/{id}(id=${t.id})}" th:text="${t.title}"></a></td>
+            <td th:text="${t.category.label}"></td>
+            <td><span th:class="'pill p-' + ${t.priority}" th:text="${t.priority}"></span></td>
+            <td><span th:class="'pill s-' + ${t.status}" th:text="${t.status}"></span></td>
+            <td th:text="${#temporals.format(t.createdAt, 'dd MMM HH:mm')}"></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
