@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="page">
+    <h1>Dashboard</h1>
+    <div class="grid3">
+        <div class="stat"><small>Total tickets</small><b th:text="${stats.totalTickets}"></b></div>
+        <div class="stat"><small>Open critical</small><b class="p-text-CRITICAL" th:text="${stats.openCritical}"></b></div>
+        <div class="stat"><small>Average resolution</small><b th:text="${stats.averageResolutionHours} + ' h'"></b></div>
+    </div>
+    <div class="grid3">
+        <section class="card"><h2>By status</h2>
+            <div class="bar-row" th:each="e : ${stats.byStatus}">
+                <span th:text="${e.key}"></span><b th:text="${e.value}"></b></div>
+        </section>
+        <section class="card"><h2>By category</h2>
+            <div class="bar-row" th:each="e : ${stats.byCategory}">
+                <span th:text="${e.key}"></span><b th:text="${e.value}"></b></div>
+        </section>
+        <section class="card"><h2>Open per technician</h2>
+            <div class="bar-row" th:each="e : ${stats.openPerTechnician}">
+                <span th:text="${e.key}"></span><b th:text="${e.value}"></b></div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

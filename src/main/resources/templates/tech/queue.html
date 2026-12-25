@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Queue')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="page">
+    <div th:replace="~{fragments :: flash}"></div>
+    <h1>Technician queue</h1>
+    <h2>Assigned to me</h2>
+    <p class="muted" th:if="${#lists.isEmpty(mine)}">Nothing assigned to you.</p>
+    <table class="table" th:unless="${#lists.isEmpty(mine)}">
+        <thead><tr><th>#</th><th>Title</th><th>Priority</th><th>Hours left (SLA)</th></tr></thead>
+        <tbody><tr th:each="t : ${mine}">
+            <td th:text="${t.id}"></td>
+            <td><a th:href="@{/tickets/{id}(id=${t.id})}" th:text="${t.title}"></a></td>
+            <td><span th:class="'pill p-' + ${t.priority}" th:text="${t.priority}"></span></td>
+            <td th:class="${t.hoursToDeadline() < 0} ? 'overdue' : ''" th:text="${t.hoursToDeadline()}"></td>
+        </tr></tbody>
+    </table>
+
+    <h2>All open tickets (most urgent first)</h2>
+    <table class="table">
+        <thead><tr><th>#</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th><th>Assigned</th></tr></thead>
+        <tbody><tr th:each="t : ${queue}">
+            <td th:text="${t.id}"></td>
+            <td><a th:href="@{/tickets/{id}(id=${t.id})}" th:text="${t.title}"></a></td>
+            <td th:text="${t.category.label}"></td>
+            <td><span th:class="'pill p-' + ${t.priority}" th:text="${t.priority}"></span></td>
+            <td><span th:class="'pill s-' + ${t.status}" th:text="${t.status}"></span></td>
+            <td th:text="${t.assignedTo != null} ? ${t.assignedTo.fullName} : '-'"></td>
+        </tr></tbody>
+    </table>
+</main>
+</body>
+</html>
