@@ -1,0 +1,16 @@
+# Starts MySQL 8 for Musanid:  docker compose up -d
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: musanid-mysql
+    environment:
+      MYSQL_DATABASE: musanid
+      MYSQL_USER: musanid
+      MYSQL_PASSWORD: musanid_pass
+      MYSQL_ROOT_PASSWORD: root_pass_change_me
+    ports:
+      - "3306:3306"
+    volumes:
+      - musanid-data:/var/lib/mysql
+volumes:
+  musanid-data:
